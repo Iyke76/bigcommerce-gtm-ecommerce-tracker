@@ -51,7 +51,7 @@ Neither route adapts to a BigCommerce change by itself. Someone has to ship the 
 For containers that avoid Custom HTML tags. The template sets the options from its fields and loads the tracker file from jsDelivr, pinned to the full v1.0.0 release commit, so the code it loads can't change under you.
 
 1. In GTM, open **Templates > Tag Templates > New**, open the menu at the top right, choose **Import** and pick [`template/template.tpl`](template/template.tpl). Save.
-2. Add a tag of that type and trigger it on **Initialization - All Pages**. The fields replace `BC_ECOM_CONFIG`.
+2. Add a tag of that type and trigger it on **Initialization - All Pages**. The fields replace `BC_ECOM_CONFIG`. Customer data is **Off** by default in the template, so choose Plain if a Google Ads or Meta tag needs `user_data`. The scripts (A to D) keep `'plain'` as their default.
 3. Steps 2 and 3 of the GTM section above apply here too.
 
 To move to a later release, change only the commit or tag after `@` in the **Tracker file** field. To self-host the file, edit the template's **Injects Scripts** permission to allow your URL. GTM templates can't add an integrity hash, so for PCI DSS 6.4.3 list the pinned jsDelivr URL in your checkout script inventory.

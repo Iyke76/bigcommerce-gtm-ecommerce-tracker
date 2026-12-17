@@ -105,7 +105,8 @@ check('validator rejects other hosts and repos', !urlRe.test('https://evil.examp
   !urlRe.test('https://cdn.jsdelivr.net/gh/someone/bigcommerce-gtm-ecommerce-tracker@1/dist/bigcommerce-ecommerce-tracker.js'));
 const dlRe = new RegExp(field('dataLayerName').valueValidators[0].args[0]);
 check('dataLayer name validator', dlRe.test('dataLayer') && dlRe.test('shop_layer') && !dlRe.test('data layer') && !dlRe.test('1x'));
-check('template defaults match the tracker defaults', field('userData').defaultValue === 'plain' && field('purchaseValue').defaultValue === 'net' &&
+check('customer data is off by default for new template installs', field('userData').defaultValue === 'off');
+check('other template defaults match the tracker defaults', field('purchaseValue').defaultValue === 'net' &&
   field('testCoupons').defaultValue === '' && field('healthEvents').defaultValue === true && field('dataLayerName').defaultValue === 'dataLayer' && field('debug').defaultValue === false);
 
 // --- 3. end to end: template code + real tracker in jsdom ---------------------
@@ -141,6 +142,10 @@ async function confirmPage(data, order) {
 }
 
 (async () => {
+  const blank = await confirmPage({ scriptUrl: '' }, ORDER);
+  const pb = (blank.w.dataLayer || []).find((e) => e.event === 'purchase');
+  check('a tag with no customer data setting sends none', !!pb && !pb.user_data && blank.w.__bcEcom.status().config.userData === 'off', pb);
+
   const base = { userData: 'plain', purchaseValue: 'net', testCoupons: '', healthEvents: true, dataLayerName: 'dataLayer', debug: false, scriptUrl: '' };
 
   const a = await confirmPage(base, ORDER);

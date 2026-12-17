@@ -45,21 +45,21 @@ ___TEMPLATE_PARAMETERS___
     "macrosInSelect": false,
     "selectItems": [
       {
+        "value": "off",
+        "displayValue": "Off: no customer data"
+      },
+      {
         "value": "plain",
         "displayValue": "Plain: normalised email, phone, name and address"
       },
       {
         "value": "hashed",
         "displayValue": "Hashed: SHA-256 values only"
-      },
-      {
-        "value": "off",
-        "displayValue": "Off: no customer data"
       }
     ],
     "simpleValueType": true,
-    "defaultValue": "plain",
-    "help": "Adds user_data and meta_user_data to the purchase event, then clears them 5 seconds later. Plain puts readable customer data in the dataLayer, where any script on the page can read it. Use it only when a Google Ads or Meta tag needs it. Nothing is sent when the shopper refuses advertising cookies in BigCommerce's consent banner."
+    "defaultValue": "off",
+    "help": "Off by default, so GA4-only installs put no customer data in the dataLayer. Choose Plain for Google Ads Enhanced Conversions or Meta Advanced Matching. Plain or Hashed adds user_data and meta_user_data to the purchase event, then clears them 5 seconds later. Plain puts readable customer data in the dataLayer, where any script on the page can read it. Use it only when a Google Ads or Meta tag needs it. Nothing is sent when the shopper refuses advertising cookies in BigCommerce's consent banner."
   },
   {
     "type": "SELECT",
@@ -165,7 +165,7 @@ const splitList = function (value) {
 
 const config = {
   debug: data.debug === true,
-  userData: data.userData === 'hashed' || data.userData === 'off' ? data.userData : 'plain',
+  userData: data.userData === 'plain' || data.userData === 'hashed' ? data.userData : 'off',
   purchaseValue: data.purchaseValue === 'total' ? 'total' : 'net',
   testCoupons: splitList(data.testCoupons),
   healthEvents: data.healthEvents !== false,
@@ -311,7 +311,7 @@ scenarios:
       onSuccess();
     });
     runCode(mockData);
-    assertThat(cfg.userData).isEqualTo('plain');
+    assertThat(cfg.userData).isEqualTo('off');
     assertThat(cfg.purchaseValue).isEqualTo('net');
     assertThat(cfg.testCoupons).isEqualTo([]);
     assertThat(cfg.healthEvents).isTrue();
@@ -349,7 +349,7 @@ scenarios:
     assertApi('gtmOnFailure').wasCalled();
 setup: |-
   const mockData = {
-    userData: 'plain',
+    userData: 'off',
     purchaseValue: 'net',
     testCoupons: '',
     healthEvents: true,
