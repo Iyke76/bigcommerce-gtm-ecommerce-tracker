@@ -7,7 +7,7 @@
   "private": true,
   "scripts": {
     "build": "node build/build.js",
-    "test": "node build/build.js && node test/tracker.test.js"
+    "test": "node build/build.js && node test/tracker.test.js && node test/template.test.js"
   },
   "devDependencies": { "acorn": "^8.11.0", "jsdom": "^24.0.0", "terser": "^5.27.0" },
   "keywords": ["bigcommerce", "google-tag-manager", "gtm", "ga4", "enhanced-conversions", "datalayer", "bodl", "ecommerce-tracking"]

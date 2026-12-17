@@ -32,6 +32,7 @@ Every option pushes the same events. Install **one**. A second copy on the same 
 | **B. GTM, hosted** | `gtm-hosted.html` | GTM Custom HTML tag | Fixes in version 1.x arrive from this repo |
 | **C. Script Manager, paste** | `script-manager-paste.html` | Script Manager | You paste each new version |
 | **D. Script Manager, hosted** | `script-manager-hosted.html` | Script Manager | Fixes in version 1.x arrive from this repo |
+| **E. GTM Custom Template** | `template/template.tpl` (not in `dist/`) | GTM tag from a template, no Custom HTML | Pinned to a release commit. You change the pin to update |
 
 **GTM vs Script Manager:** GTM gives you Preview, versions and rollback, and needs no store admin access. Script Manager gets the order number officially from BigCommerce. In GTM the script reads it from the confirmation page instead, which isn't a documented BigCommerce feature, so add the one-line helper below as a backup.
 
@@ -44,6 +45,18 @@ Neither route adapts to a BigCommerce change by itself. Someone has to ship the 
 1. Create a **Custom HTML** tag, paste the file, trigger **All Pages** (or Initialization - All Pages).
 2. Recommended: in Script Manager, add `gtm-order-id-helper.script-manager.html`. Placement: **Footer**. Location: **Order confirmation**. Category: **Essential**. Script type: **Script**.
 3. Check that the GTM container loads on checkout and order confirmation. It must be installed through Script Manager with **All pages** selected, or in the theme for those pages too.
+
+### GTM Custom Template (E)
+
+For containers that avoid Custom HTML tags. The template sets the options from its fields and loads the tracker file from jsDelivr, pinned to the full v1.0.0 release commit, so the code it loads can't change under you.
+
+1. In GTM, open **Templates > Tag Templates > New**, open the menu at the top right, choose **Import** and pick [`template/template.tpl`](template/template.tpl). Save.
+2. Add a tag of that type and trigger it on **Initialization - All Pages**. The fields replace `BC_ECOM_CONFIG`.
+3. Steps 2 and 3 of the GTM section above apply here too.
+
+To move to a later release, change only the commit or tag after `@` in the **Tracker file** field. To self-host the file, edit the template's **Injects Scripts** permission to allow your URL. GTM templates can't add an integrity hash, so for PCI DSS 6.4.3 list the pinned jsDelivr URL in your checkout script inventory.
+
+If a store already has option A or B, remove that tag when you add the template. Running both does no harm, as the second copy does nothing, but the older tag's settings win if it loads first.
 
 ### Script Manager (C or D)
 
@@ -131,7 +144,7 @@ A new script can take a few minutes to appear on the storefront. It took about f
 
 ## Configuration
 
-Set in `window.BC_ECOM_CONFIG`, at the top of each install file.
+Set in `window.BC_ECOM_CONFIG`, at the top of each install file. The GTM Custom Template (E) has a field for each option.
 
 | Option | Default | What it does |
 |---|---|---|
@@ -192,12 +205,12 @@ Returns version, config, BODL state, order ID, cart copy, errors and the last 10
 - `add_shipping_info` and `add_payment_info` follow BODL's timing. `add_payment_info` fires on reaching the payment step, before a card is entered.
 - Purchases need the buyer to reach the confirmation page. Offsite payment methods that don't return, refunds and phone orders aren't tracked.
 - `purchase` deduplication uses `localStorage`, so the same order reopened in another browser can fire again. Google and GA4 should treat it as a duplicate through `transaction_id`.
-- Needs a Custom HTML tag in GTM. Containers that block Custom HTML must use Script Manager.
+- In GTM it needs a Custom HTML tag or the Custom Template (E). Containers that block Custom HTML can use the template, unless they also block templates that inject scripts. Otherwise use Script Manager.
 - Consent is handled by your tags, apart from the customer data rule above.
 
 ## Development
 
-Edit `src/tracker.js`, then `npm test`. The source must stay ES5 and must never contain two opening curly braces in a row, because GTM and Script Manager would read them as template syntax. The build fails if either rule is broken.
+Edit `src/tracker.js`, then `npm test`. It also checks the GTM template in `template/template.tpl`: its own tests, its permissions, and a run of the template code with the real tracker in jsdom. The source must stay ES5 and must never contain two opening curly braces in a row, because GTM and Script Manager would read them as template syntax. The build fails if either rule is broken.
 
 ## License
 
